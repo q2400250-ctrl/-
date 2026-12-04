@@ -1,0 +1,1768 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#6366f1">
+<title>忘れ物防止 🎒</title>
+
+<style>
+*{box-sizing:border-box}
+:root{
+ --main:#6366f1;--main2:#8b5cf6;
+ --bg:#f5f6fb;--card:#fff;--text:#20242c;
+ --sub:#8b93a3;--line:#e8eaf0;
+ --green:#10b981;--red:#ef4444;--yellow:#f59e0b;
+}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:-apple-system,BlinkMacSystemFont,"Yu Gothic",sans-serif;
+ transition:.2s;
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+header{
+ background:linear-gradient(135deg,var(--main),var(--main2));
+ color:#fff;padding:25px 16px 30px;
+ border-radius:0 0 28px 28px
+}
+.head{
+ max-width:680px;margin:auto;
+ display:flex;justify-content:space-between;align-items:center
+}
+.head p{margin:0 0 5px;font-size:11px;opacity:.8}
+.head h1{margin:0;font-size:26px}
+.theme{
+ border:0;background:#ffffff25;color:#fff;
+ width:42px;height:42px;border-radius:50%;font-size:18px
+}
+main{max-width:680px;margin:auto;padding:16px 12px 40px}
+.card{
+ background:var(--card);border-radius:20px;padding:18px;
+ margin-bottom:14px;box-shadow:0 5px 25px #0000000a
+}
+h2{margin:0 0 14px;font-size:19px}
+h3{margin:0;font-size:16px}
+.label{
+ color:var(--main);font-size:10px;font-weight:bold;
+ letter-spacing:1.5px;margin:0 0 4px
+}
+.sub{color:var(--sub);font-size:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.progress{
+ height:8px;background:var(--line);border-radius:20px;
+ overflow:hidden;margin:15px 0
+}
+.progress div{
+ height:100%;width:0;
+ background:linear-gradient(90deg,var(--main),var(--main2));
+ transition:.3s
+}
+.percent{
+ width:55px;height:55px;border-radius:50%;
+ background:#eef2ff;color:var(--main);
+ display:grid;place-items:center;font-weight:bold;flex:none
+}
+.item{
+ display:flex;align-items:center;gap:9px;
+ padding:12px 0;border-bottom:1px solid var(--line)
+}
+.item:last-child{border:0}
+.check{
+ width:20px;height:20px;accent-color:var(--main);flex:none
+}
+.item-main{flex:1;min-width:0}
+.item-name{font-size:14px}
+.item-name.done{text-decoration:line-through;color:var(--sub)}
+.memo{color:var(--sub);font-size:11px;margin-top:3px}
+.star{font-size:15px}
+.delete,.edit{
+ border:0;border-radius:7px;padding:6px 8px;font-size:11px
+}
+.delete{background:#fff0f0;color:var(--red)}
+.edit{background:#eef2ff;color:var(--main)}
+.add{display:flex;gap:7px;margin-bottom:12px}
+.text{
+ width:100%;padding:11px;border:1px solid var(--line);
+ border-radius:10px;background:var(--bg);color:var(--text);
+ outline:none
+}
+.add .text{flex:1}
+.text:focus{border-color:var(--main)}
+.primary,.secondary{
+ border:0;border-radius:10px;padding:10px 14px;font-weight:bold
+}
+.primary{background:var(--main);color:#fff}
+.secondary{background:var(--bg);color:var(--text)}
+.danger{background:#fff0f0;color:var(--red)}
+.search{
+ width:100%;padding:11px;border:1px solid var(--line);
+ border-radius:10px;background:var(--bg);color:var(--text);
+ margin-bottom:10px
+}
+.days{
+ display:grid;grid-template-columns:repeat(7,1fr);
+ gap:5px;margin-bottom:13px
+}
+.day{
+ border:0;padding:10px 0;border-radius:9px;
+ background:var(--bg);color:var(--sub);font-weight:bold
+}
+.day.active{background:var(--main);color:#fff}
+.empty{text-align:center;color:var(--sub);padding:20px;font-size:13px}
+.complete{
+ background:#ecfdf5;color:#087f5b;
+ padding:15px;border-radius:13px;text-align:center;margin-top:12px
+}
+.hidden{display:none!important}
+.notice{
+ padding:12px;background:#fff8e8;color:#9a6700;
+ border-radius:10px;font-size:12px;margin-bottom:10px
+}
+.warning{
+ padding:13px;background:#fff1f2;color:#be123c;
+ border-radius:12px;margin:10px 0;font-size:13px
+}
+.tomorrow{
+ background:linear-gradient(135deg,#eef2ff,#f5f3ff);
+ padding:15px;border-radius:14px
+}
+.form{display:grid;gap:9px}
+.form label{font-size:12px;color:var(--sub)}
+textarea{resize:vertical;min-height:70px}
+.form-buttons{display:flex;gap:8px}
+.form-buttons button{flex:1}
+.modal{
+ position:fixed;inset:0;background:#0008;
+ display:none;align-items:center;justify-content:center;
+ padding:15px;z-index:20
+}
+.modal.show{display:flex}
+.modal-box{
+ width:100%;max-width:500px;background:var(--card);
+ padding:20px;border-radius:20px;max-height:90vh;overflow:auto
+}
+.modal-title{
+ display:flex;justify-content:space-between;
+ align-items:center;margin-bottom:15px
+}
+.close{
+ border:0;background:var(--bg);
+ width:32px;height:32px;border-radius:50%
+}
+.template{
+ border:1px solid var(--line);border-radius:12px;
+ padding:12px;margin-bottom:8px
+}
+.template-top{
+ display:flex;justify-content:space-between;
+ align-items:center;gap:8px
+}
+.template button{
+ border:0;background:#eef2ff;color:var(--main);
+ border-radius:7px;padding:6px;font-size:11px
+}
+.stat{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:8px;margin-bottom:12px
+}
+.stat-box{
+ background:var(--bg);padding:13px;border-radius:12px;text-align:center
+}
+.stat-number{font-size:22px;font-weight:bold;color:var(--main)}
+.stat-label{font-size:10px;color:var(--sub)}
+.badges{
+ display:grid;grid-template-columns:repeat(4,1fr);gap:8px
+}
+.badge{
+ background:var(--bg);border-radius:12px;padding:12px 5px;
+ text-align:center;opacity:.35
+}
+.badge.unlocked{opacity:1;background:#eef2ff}
+.badge-icon{font-size:25px}
+.badge-name{font-size:9px;margin-top:4px}
+.rank{
+ display:flex;justify-content:space-between;
+ padding:10px 0;border-bottom:1px solid var(--line)
+}
+.rank:last-child{border:0}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.departure{
+ position:fixed;inset:0;background:var(--bg);
+ z-index:100;padding:25px 18px;
+ display:none;overflow:auto
+}
+.departure.show{display:block}
+.departure-inner{max-width:600px;margin:auto}
+.departure h1{text-align:center;font-size:28px;margin:10px 0}
+.departure-progress{
+ font-size:50px;font-weight:bold;text-align:center;
+ color:var(--main);margin:15px
+}
+.departure .item{
+ background:var(--card);border-radius:14px;
+ padding:15px;margin-bottom:7px;border:0
+}
+.departure-close{
+ position:absolute;top:15px;right:15px;
+ border:0;background:var(--card);
+ width:42px;height:42px;border-radius:50%;font-size:20px
+}
+.color-row{display:flex;gap:10px;flex-wrap:wrap}
+.color{
+ width:35px;height:35px;border-radius:50%;
+ border:3px solid transparent
+}
+.color.active{border-color:var(--text)}
+footer{text-align:center;color:var(--sub);font-size:11px;padding:5px 20px 25px}
+body.dark{
+ --bg:#111827;--card:#1f2937;--text:#f9fafb;
+ --sub:#9ca3af;--line:#374151
+}
+body.dark .percent{background:#312e81}
+body.dark .notice{background:#3b321e;color:#f5c76b}
+body.dark .tomorrow{background:#252044}
+body.dark .warning{background:#3b1d27}
+@media(max-width:430px){
+ .card{padding:15px}
+ .head h1{font-size:23px}
+ .add{flex-wrap:wrap}
+ .add .text{width:100%;flex-basis:100%}
+ .stat-number{font-size:18px}
+ .badges{grid-template-columns:repeat(2,1fr)}
+ .actions{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="head">
+<div>
+<p>GOOD MORNING 👋</p>
+<h1>🎒 忘れ物防止</h1>
+</div>
+<button class="theme" id="themeBtn">🌙</button>
+</div>
+</header>
+
+<main>
+
+<!-- 今日 -->
+<section class="card">
+<div class="row">
+<div>
+<p class="label">TODAY</p>
+<h2>今日の持ち物</h2>
+<div class="sub" id="todayDate"></div>
+</div>
+<div class="percent" id="percent">0%</div>
+</div>
+
+<div class="progress"><div id="bar"></div></div>
+<div class="sub" id="progressText">0 / 0 個</div>
+
+<div id="importantWarning"></div>
+<div id="todayList"></div>
+
+<div class="complete hidden" id="complete">
+<div style="font-size:27px">🎉</div>
+<strong>忘れ物なし！</strong>
+<div style="font-size:11px;margin-top:4px">
+今日の持ち物を全部チェックしました
+</div>
+</div>
+
+<div style="display:flex;gap:8px;margin-top:12px">
+<button class="primary" style="flex:1" id="allCheckBtn">
+☑️ 全部チェック
+</button>
+<button class="secondary" style="flex:1" id="departureBtn">
+🚀 出発前モード
+</button>
+</div>
+</section>
+
+
+<!-- 明日 -->
+<section class="card">
+<p class="label">TOMORROW</p>
+<h2>明日の持ち物</h2>
+<div class="tomorrow">
+<div class="row">
+<strong id="tomorrowTitle">明日</strong>
+<span class="sub" id="tomorrowCount">0個</span>
+</div>
+<div id="tomorrowList" style="margin-top:8px"></div>
+</div>
+</section>
+
+
+<!-- 持ち物 -->
+<section class="card">
+<p class="label">ITEMS</p>
+
+<div class="row">
+<h2>持ち物</h2>
+<span class="sub" id="count">0個</span>
+</div>
+
+<input class="search" id="search" placeholder="🔍 持ち物を検索">
+
+<div class="add">
+<input class="text" id="newName" placeholder="持ち物を入力">
+<button class="primary" id="addBtn">＋追加</button>
+</div>
+
+<div id="itemList"></div>
+</section>
+
+
+<!-- 曜日 -->
+<section class="card">
+<p class="label">WEEKLY</p>
+<h2>曜日ごとの持ち物</h2>
+
+<div class="days" id="days"></div>
+
+<div style="display:flex;gap:8px;margin-bottom:12px">
+<button class="secondary" style="flex:1" id="copyYesterday">
+📋 前日からコピー
+</button>
+</div>
+
+<p class="sub" id="dayTitle"></p>
+<div id="dayList"></div>
+</section>
+
+
+<!-- 予定 -->
+<section class="card">
+<p class="label">EVENT</p>
+<h2>予定ごとの持ち物</h2>
+
+<button class="primary" id="eventBtn">＋ 予定を追加</button>
+<div id="eventList" style="margin-top:12px"></div>
+</section>
+
+
+<!-- テンプレート -->
+<section class="card">
+<p class="label">TEMPLATE</p>
+<h2>持ち物セット</h2>
+
+<button class="primary" id="templateBtn">＋ セットを作る</button>
+<div id="templateList" style="margin-top:12px"></div>
+</section>
+
+
+<!-- 記録 -->
+<section class="card">
+<p class="label">RECORD</p>
+<h2>忘れ物記録</h2>
+
+<div class="stat">
+<div class="stat-box">
+<div class="stat-number" id="streak">0</div>
+<div class="stat-label">連続達成日</div>
+</div>
+<div class="stat-box">
+<div class="stat-number" id="perfect">0</div>
+<div class="stat-label">達成日数</div>
+</div>
+<div class="stat-box">
+<div class="stat-number" id="forget">0</div>
+<div class="stat-label">未チェック</div>
+</div>
+</div>
+
+<div class="notice" id="recordMessage">
+今日も忘れ物ゼロを目指そう！
+</div>
+</section>
+
+
+<!-- バッジ -->
+<section class="card">
+<p class="label">BADGES</p>
+<h2>達成バッジ</h2>
+<div class="badges" id="badges"></div>
+</section>
+
+
+<!-- ランキング -->
+<section class="card">
+<p class="label">RANKING</p>
+<h2>よく忘れる持ち物</h2>
+<div id="ranking"></div>
+</section>
+
+
+<!-- 設定 -->
+<section class="card">
+<p class="label">SETTING</p>
+<h2>テーマカラー</h2>
+
+<div class="color-row">
+<button class="color" data-color="#6366f1" style="background:#6366f1"></button>
+<button class="color" data-color="#ec4899" style="background:#ec4899"></button>
+<button class="color" data-color="#10b981" style="background:#10b981"></button>
+<button class="color" data-color="#f59e0b" style="background:#f59e0b"></button>
+<button class="color" data-color="#06b6d4" style="background:#06b6d4"></button>
+<button class="color" data-color="#ef4444" style="background:#ef4444"></button>
+</div>
+</section>
+
+
+<!-- データ -->
+<section class="card">
+<p class="label">DATA</p>
+<h2>データ管理</h2>
+
+<div class="actions">
+<button class="secondary" id="exportBtn">💾 バックアップ</button>
+<button class="secondary" id="importBtn">📥 復元</button>
+</div>
+
+<input type="file" id="importFile" accept=".json" hidden>
+
+<button class="secondary danger" id="clearBtn"
+style="width:100%;margin-top:8px">
+🗑️ すべてのデータを削除
+</button>
+</section>
+
+</main>
+
+<footer>
+忘れ物をなくして、安心して出発しよう 🎒
+</footer>
+
+
+<!-- 編集モーダル -->
+
+<div class="modal" id="itemModal">
+<div class="modal-box">
+<div class="modal-title">
+<h2 id="modalTitle">持ち物を追加</h2>
+<button class="close" onclick="closeItemModal()">×</button>
+</div>
+
+<div class="form">
+<label>持ち物の名前</label>
+<input class="text" id="formName" placeholder="例：財布">
+
+<label>カテゴリ</label>
+<select class="text" id="formCategory">
+<option>学校</option>
+<option>通学</option>
+<option>部活</option>
+<option>生活</option>
+<option>その他</option>
+</select>
+
+<label>重要度</label>
+<select class="text" id="formPriority">
+<option value="normal">普通</option>
+<option value="important">重要 ⭐</option>
+<option value="must">絶対必要 🔴</option>
+</select>
+
+<label>メモ</label>
+<textarea class="text" id="formMemo"
+placeholder="例：充電しておく"></textarea>
+
+<div class="form-buttons">
+<button class="secondary" onclick="closeItemModal()">キャンセル</button>
+<button class="primary" id="saveItemBtn">保存</button>
+</div>
+</div>
+</div>
+</div>
+
+
+<!-- 予定モーダル -->
+
+<div class="modal" id="eventModal">
+<div class="modal-box">
+<div class="modal-title">
+<h2>予定を追加</h2>
+<button class="close" onclick="closeEventModal()">×</button>
+</div>
+
+<div class="form">
+<label>予定名</label>
+<input class="text" id="eventName" placeholder="例：体育">
+
+<label>日付</label>
+<input class="text" id="eventDate" type="date">
+
+<label>持ち物</label>
+<div id="eventItems"></div>
+
+<div class="form-buttons">
+<button class="secondary" onclick="closeEventModal()">キャンセル</button>
+<button class="primary" onclick="saveEvent()">保存</button>
+</div>
+</div>
+</div>
+</div>
+
+
+<!-- テンプレートモーダル -->
+
+<div class="modal" id="templateModal">
+<div class="modal-box">
+<div class="modal-title">
+<h2>持ち物セットを作る</h2>
+<button class="close" onclick="closeTemplateModal()">×</button>
+</div>
+
+<div class="form">
+<label>セット名</label>
+<input class="text" id="templateName" placeholder="例：学校セット">
+
+<label>持ち物</label>
+<div id="templateItems"></div>
+
+<div class="form-buttons">
+<button class="secondary" onclick="closeTemplateModal()">キャンセル</button>
+<button class="primary" onclick="saveTemplate()">保存</button>
+</div>
+</div>
+</div>
+</div>
+
+
+<!-- 出発前モード -->
+
+<div class="departure" id="departure">
+<button class="departure-close" id="departureClose">×</button>
+
+<div class="departure-inner">
+<p class="label" style="text-align:center;margin-top:35px">
+DEPARTURE CHECK
+</p>
+
+<h1>🚀 出発前チェック</h1>
+
+<div class="departure-progress" id="departurePercent">0%</div>
+
+<div id="departureWarning"></div>
+<div id="departureList"></div>
+
+<button class="primary" style="width:100%;margin-top:15px"
+id="departureAll">
+☑️ 全部持った！
+</button>
+</div>
+</div>
+
+
+<script>
+"use strict";
+
+/* =========================
+   データ
+========================= */
+
+const defaultData={
+ items:[],
+ schedule:{
+  "0":[],"1":[],"2":[],"3":[],"4":[],"5":[],"6":[]
+ },
+ checks:{},
+ events:[],
+ templates:{},
+ forgets:{}
+};
+
+let data;
+
+try{
+ data=JSON.parse(
+  localStorage.getItem("forgetAppData") ||
+  JSON.stringify(defaultData)
+ );
+}catch(e){
+ data=JSON.parse(JSON.stringify(defaultData));
+}
+
+data.items=data.items||[];
+data.schedule=data.schedule||defaultData.schedule;
+data.checks=data.checks||{};
+data.events=data.events||[];
+data.templates=data.templates||[];
+data.forgets=data.forgets||{};
+
+let selectedDay=(new Date().getDay()+6)%7;
+let editingId=null;
+
+const days=["月","火","水","木","金","土","日"];
+
+
+/* =========================
+   保存
+========================= */
+
+function save(){
+ localStorage.setItem("forgetAppData",JSON.stringify(data));
+}
+
+
+/* =========================
+   日付
+========================= */
+
+function dateKey(date=new Date()){
+ return date.getFullYear()+"-"+
+ String(date.getMonth()+1).padStart(2,"0")+"-"+
+ String(date.getDate()).padStart(2,"0");
+}
+
+function dayIndex(date){
+ return (date.getDay()+6)%7;
+}
+
+function safe(text){
+ const div=document.createElement("div");
+ div.textContent=text;
+ return div.innerHTML;
+}
+
+
+/* =========================
+   今日・明日
+========================= */
+
+function todayDay(){
+ return dayIndex(new Date());
+}
+
+function tomorrowDay(){
+ const d=new Date();
+ d.setDate(d.getDate()+1);
+ return dayIndex(d);
+}
+
+
+/* =========================
+   アイテム追加
+========================= */
+
+function addItem(){
+ const name=document.getElementById("newName").value.trim();
+
+ if(!name){
+  alert("持ち物を入力してください");
+  return;
+ }
+
+ openItemModal(null,name);
+ document.getElementById("newName").value="";
+}
+
+
+/* =========================
+   モーダル
+========================= */
+
+function openItemModal(id=null,name=""){
+ editingId=id;
+
+ document.getElementById("itemModal").classList.add("show");
+
+ if(id!==null){
+  const item=data.items.find(x=>x.id===id);
+
+  if(item){
+   formName.value=item.name;
+   formCategory.value=item.category;
+   formPriority.value=item.priority;
+   formMemo.value=item.memo;
+  }
+
+  modalTitle.textContent="持ち物を編集";
+
+ }else{
+  formName.value=name;
+  formCategory.value="学校";
+  formPriority.value="normal";
+  formMemo.value="";
+  modalTitle.textContent="持ち物を追加";
+ }
+}
+
+function closeItemModal(){
+ document.getElementById("itemModal").classList.remove("show");
+}
+
+
+/* =========================
+   アイテム保存
+========================= */
+
+saveItemBtn.onclick=function(){
+
+ const name=formName.value.trim();
+
+ if(!name){
+  alert("名前を入力してください");
+  return;
+ }
+
+ if(editingId===null){
+
+  data.items.push({
+   id:Date.now(),
+   name,
+   category:formCategory.value,
+   priority:formPriority.value,
+   memo:formMemo.value.trim()
+  });
+
+ }else{
+
+  const item=data.items.find(x=>x.id===editingId);
+
+  if(item){
+   item.name=name;
+   item.category=formCategory.value;
+   item.priority=formPriority.value;
+   item.memo=formMemo.value.trim();
+  }
+ }
+
+ save();
+ closeItemModal();
+ renderAll();
+};
+
+
+/* =========================
+   削除
+========================= */
+
+function removeItem(id){
+
+ if(!confirm("この持ち物を削除しますか？"))return;
+
+ data.items=data.items.filter(x=>x.id!==id);
+
+ Object.keys(data.schedule).forEach(day=>{
+  data.schedule[day]=(data.schedule[day]||[])
+   .filter(x=>x!==id);
+ });
+
+ data.events.forEach(e=>{
+  e.items=(e.items||[]).filter(x=>x!==id);
+ });
+
+ Object.keys(data.templates).forEach(key=>{
+  data.templates[key]=(data.templates[key]||[])
+   .filter(x=>x!==id);
+ });
+
+ save();
+ renderAll();
+}
+
+
+/* =========================
+   持ち物一覧
+========================= */
+
+function renderItems(){
+
+ const area=document.getElementById("itemList");
+ area.innerHTML="";
+
+ const word=document.getElementById("search").value.toLowerCase();
+
+ const list=data.items.filter(item=>
+  item.name.toLowerCase().includes(word) ||
+  item.category.toLowerCase().includes(word)
+ );
+
+ document.getElementById("count").textContent=data.items.length+"個";
+
+ if(!list.length){
+  area.innerHTML=
+   '<div class="empty">'+
+   (data.items.length?"見つかりません":"持ち物を追加してください")+
+   '</div>';
+  return;
+ }
+
+ list.forEach(item=>{
+
+  const div=document.createElement("div");
+  div.className="item";
+
+  const star=
+   item.priority==="must"?"🔴":
+   item.priority==="important"?"⭐":"";
+
+  div.innerHTML=`
+   <span class="star">${star}</span>
+   <div class="item-main">
+    <div class="item-name">${safe(item.name)}</div>
+    <div class="memo">
+     ${safe(item.category)}
+     ${item.memo?" ・ "+safe(item.memo):""}
+    </div>
+   </div>
+   <button class="edit">編集</button>
+   <button class="delete">削除</button>
+  `;
+
+  div.querySelector(".edit").onclick=
+   ()=>openItemModal(item.id);
+
+  div.querySelector(".delete").onclick=
+   ()=>removeItem(item.id);
+
+  area.appendChild(div);
+ });
+}
+
+
+/* =========================
+   今日
+========================= */
+
+function renderToday(){
+
+ const ids=data.schedule[todayDay()]||[];
+ const list=data.items.filter(x=>ids.includes(x.id));
+
+ const checked=data.checks[dateKey()]||[];
+ const area=document.getElementById("todayList");
+
+ area.innerHTML="";
+
+ let done=0;
+
+ list.forEach(item=>{
+
+  const isChecked=checked.includes(item.id);
+  if(isChecked)done++;
+
+  const div=document.createElement("div");
+  div.className="item";
+
+  const star=
+   item.priority==="must"?"🔴":
+   item.priority==="important"?"⭐":"";
+
+  div.innerHTML=`
+   <input class="check" type="checkbox"
+    ${isChecked?"checked":""}>
+   <span class="star">${star}</span>
+   <div class="item-main">
+    <div class="item-name ${isChecked?"done":""}">
+     ${safe(item.name)}
+    </div>
+    ${item.memo?
+     `<div class="memo">${safe(item.memo)}</div>`:""}
+   </div>
+  `;
+
+  div.querySelector("input").onchange=
+   ()=>toggleCheck(item.id);
+
+  area.appendChild(div);
+ });
+
+ if(!list.length){
+  area.innerHTML=
+   '<div class="empty">今日の持ち物は設定されていません</div>';
+ }
+
+ updateProgress(done,list.length);
+ renderImportantWarning(list,checked);
+}
+
+
+function toggleCheck(id){
+
+ const key=dateKey();
+
+ if(!data.checks[key])data.checks[key]=[];
+
+ const index=data.checks[key].indexOf(id);
+
+ if(index===-1){
+  data.checks[key].push(id);
+ }else{
+  data.checks[key].splice(index,1);
+ }
+
+ save();
+ renderToday();
+ renderStats();
+ renderDeparture();
+ renderRanking();
+ renderBadges();
+}
+
+
+function updateProgress(done,total){
+
+ const p=total?Math.round(done/total*100):0;
+
+ percent.textContent=p+"%";
+ bar.style.width=p+"%";
+ progressText.textContent=
+  done+" / "+total+" 個チェック済み";
+
+ complete.classList.toggle(
+  "hidden",
+  !(total>0&&done===total)
+ );
+}
+
+
+/* =========================
+   重要アイテム警告
+========================= */
+
+function renderImportantWarning(list,checked){
+
+ const important=list.filter(x=>
+  (x.priority==="must"||x.priority==="important") &&
+  !checked.includes(x.id)
+ );
+
+ const area=document.getElementById("importantWarning");
+
+ if(!important.length){
+  area.innerHTML="";
+  return;
+ }
+
+ area.innerHTML=`
+  <div class="warning">
+   ⚠️ <strong>重要アイテム未チェック</strong><br>
+   ${important.map(x=>safe(x.name)).join("・")}
+  </div>
+ `;
+}
+
+
+/* =========================
+   全部チェック
+========================= */
+
+function checkAll(){
+
+ const ids=data.schedule[todayDay()]||[];
+ const key=dateKey();
+
+ data.checks[key]=[...ids];
+
+ save();
+ renderAll();
+}
+
+allCheckBtn.onclick=checkAll;
+
+
+/* =========================
+   明日
+========================= */
+
+function renderTomorrow(){
+
+ const tomorrow=new Date();
+ tomorrow.setDate(tomorrow.getDate()+1);
+
+ const d=tomorrowDay();
+ const ids=data.schedule[d]||[];
+ const list=data.items.filter(x=>ids.includes(x.id));
+
+ tomorrowTitle.textContent=
+  "明日（"+days[d]+"曜日）";
+
+ tomorrowCount.textContent=list.length+"個";
+
+ const area=document.getElementById("tomorrowList");
+
+ if(!list.length){
+  area.innerHTML=
+   '<div class="sub">持ち物は設定されていません</div>';
+  return;
+ }
+
+ area.innerHTML=list.map(item=>`
+  <div style="padding:5px 0">
+   ${item.priority==="must"?"🔴":
+     item.priority==="important"?"⭐":"☑️"}
+   ${safe(item.name)}
+  </div>
+ `).join("");
+}
+
+
+/* =========================
+   曜日
+========================= */
+
+function renderDays(){
+
+ const area=document.getElementById("days");
+ area.innerHTML="";
+
+ days.forEach((name,index)=>{
+
+  const button=document.createElement("button");
+  button.className=
+   "day "+(selectedDay===index?"active":"");
+  button.textContent=name;
+
+  button.onclick=()=>{
+   selectedDay=index;
+   renderDays();
+   renderDayList();
+  };
+
+  area.appendChild(button);
+ });
+}
+
+
+function renderDayList(){
+
+ dayTitle.textContent=
+  days[selectedDay]+"曜日に持っていく物";
+
+ const area=document.getElementById("dayList");
+ area.innerHTML="";
+
+ if(!data.items.length){
+  area.innerHTML=
+   '<div class="empty">先に持ち物を追加してください</div>';
+  return;
+ }
+
+ const selected=data.schedule[selectedDay]||[];
+
+ data.items.forEach(item=>{
+
+  const div=document.createElement("div");
+  div.className="item";
+
+  const checkbox=document.createElement("input");
+  checkbox.type="checkbox";
+  checkbox.className="check";
+  checkbox.checked=selected.includes(item.id);
+
+  checkbox.onchange=()=>{
+
+   if(checkbox.checked){
+    if(!data.schedule[selectedDay].includes(item.id)){
+     data.schedule[selectedDay].push(item.id);
+    }
+   }else{
+    data.schedule[selectedDay]=
+     data.schedule[selectedDay].filter(x=>x!==item.id);
+   }
+
+   save();
+   renderDayList();
+   renderAll();
+  };
+
+  const name=document.createElement("span");
+  name.className="item-name";
+  name.textContent=item.name;
+
+  div.append(checkbox,name);
+  area.appendChild(div);
+ });
+}
+
+
+/* =========================
+   前日コピー
+========================= */
+
+copyYesterday.onclick=function(){
+
+ const previous=(selectedDay+6)%7;
+
+ data.schedule[selectedDay]=[
+  ...(data.schedule[previous]||[])
+ ];
+
+ save();
+ renderAll();
+
+ alert(
+  days[previous]+"曜日の持ち物を"+
+  days[selectedDay]+"曜日にコピーしました！"
+ );
+};
+
+
+/* =========================
+   予定
+========================= */
+
+eventBtn.onclick=function(){
+
+ eventModal.classList.add("show");
+ eventName.value="";
+ eventDate.value=dateKey();
+
+ renderEventItems();
+};
+
+function closeEventModal(){
+ eventModal.classList.remove("show");
+}
+
+function renderEventItems(){
+
+ const area=document.getElementById("eventItems");
+ area.innerHTML="";
+
+ data.items.forEach(item=>{
+
+  const div=document.createElement("div");
+  div.className="item";
+
+  div.innerHTML=`
+   <input class="check" type="checkbox"
+    data-event-id="${item.id}">
+   <span class="item-name">${safe(item.name)}</span>
+  `;
+
+  area.appendChild(div);
+ });
+}
+
+function saveEvent(){
+
+ const name=eventName.value.trim();
+ const date=eventDate.value;
+
+ if(!name||!date){
+  alert("予定名と日付を入力してください");
+  return;
+ }
+
+ const selected=[
+  ...document.querySelectorAll("#eventItems input:checked")
+ ].map(x=>Number(x.dataset.eventId));
+
+ data.events.push({
+  id:Date.now(),name,date,items:selected
+ });
+
+ save();
+ closeEventModal();
+ renderEvents();
+}
+
+function renderEvents(){
+
+ const area=document.getElementById("eventList");
+ area.innerHTML="";
+
+ if(!data.events.length){
+  area.innerHTML='<div class="empty">予定はありません</div>';
+  return;
+ }
+
+ [...data.events]
+ .sort((a,b)=>a.date.localeCompare(b.date))
+ .forEach(event=>{
+
+  const div=document.createElement("div");
+  div.className="template";
+
+  const names=(event.items||[])
+   .map(id=>{
+    const item=data.items.find(x=>x.id===id);
+    return item?item.name:"";
+   })
+   .filter(Boolean).join("、");
+
+  div.innerHTML=`
+   <div class="template-top">
+    <strong>📅 ${safe(event.name)}</strong>
+    <button>削除</button>
+   </div>
+   <div class="sub">${event.date}</div>
+   <div class="memo">${names||"持ち物なし"}</div>
+  `;
+
+  div.querySelector("button").onclick=()=>{
+   if(confirm("この予定を削除しますか？")){
+    data.events=data.events.filter(x=>x.id!==event.id);
+    save();
+    renderEvents();
+   }
+  };
+
+  area.appendChild(div);
+ });
+}
+
+
+/* =========================
+   テンプレート
+========================= */
+
+templateBtn.onclick=function(){
+
+ if(!data.items.length){
+  alert("先に持ち物を追加してください");
+  return;
+ }
+
+ templateModal.classList.add("show");
+ templateName.value="";
+ renderTemplateItems();
+};
+
+function closeTemplateModal(){
+ templateModal.classList.remove("show");
+}
+
+function renderTemplateItems(){
+
+ const area=document.getElementById("templateItems");
+ area.innerHTML="";
+
+ data.items.forEach(item=>{
+
+  const div=document.createElement("div");
+  div.className="item";
+
+  div.innerHTML=`
+   <input class="check" type="checkbox"
+    data-template-id="${item.id}">
+   <span class="item-name">${safe(item.name)}</span>
+  `;
+
+  area.appendChild(div);
+ });
+}
+
+function saveTemplate(){
+
+ const name=templateName.value.trim();
+
+ if(!name){
+  alert("セット名を入力してください");
+  return;
+ }
+
+ const selected=[
+  ...document.querySelectorAll("#templateItems input:checked")
+ ].map(x=>Number(x.dataset.templateId));
+
+ const id=Date.now();
+
+ data.templates.push({
+  id,name,items:selected
+ });
+
+ save();
+ closeTemplateModal();
+ renderTemplates();
+}
+
+function renderTemplates(){
+
+ const area=document.getElementById("templateList");
+ area.innerHTML="";
+
+ if(!data.templates.length){
+  area.innerHTML='<div class="empty">セットはありません</div>';
+  return;
+ }
+
+ data.templates.forEach(template=>{
+
+  const div=document.createElement("div");
+  div.className="template";
+
+  const names=(template.items||[])
+   .map(id=>{
+    const item=data.items.find(x=>x.id===id);
+    return item?item.name:"";
+   })
+   .filter(Boolean).join("、");
+
+  div.innerHTML=`
+   <div class="template-top">
+    <strong>📦 ${safe(template.name)}</strong>
+    <button>このセットを使う</button>
+   </div>
+   <div class="memo">${names||"持ち物なし"}</div>
+  `;
+
+  div.querySelector("button").onclick=()=>{
+
+   if(!data.schedule[selectedDay]){
+    data.schedule[selectedDay]=[];
+   }
+
+   template.items.forEach(id=>{
+    if(!data.schedule[selectedDay].includes(id)){
+     data.schedule[selectedDay].push(id);
+    }
+   });
+
+   save();
+   renderAll();
+
+   alert(
+    template.name+"を"+
+    days[selectedDay]+"曜日に追加しました！"
+   );
+  };
+
+  area.appendChild(div);
+ });
+}
+
+
+/* =========================
+   統計
+========================= */
+
+function renderStats(){
+
+ const today=new Date();
+ let streak=0;
+
+ for(let i=0;i<365;i++){
+
+  const d=new Date(today);
+  d.setDate(today.getDate()-i);
+
+  const ids=data.schedule[dayIndex(d)]||[];
+
+  if(!ids.length){
+   if(i===0)continue;
+   streak++;
+   continue;
+  }
+
+  const checked=data.checks[dateKey(d)]||[];
+
+  if(ids.every(id=>checked.includes(id))){
+   streak++;
+  }else{
+   break;
+  }
+ }
+
+ let perfectDays=0;
+
+ Object.keys(data.checks).forEach(key=>{
+
+  const d=new Date(key+"T12:00:00");
+  const ids=data.schedule[dayIndex(d)]||[];
+  const checked=data.checks[key]||[];
+
+  if(ids.length&&ids.every(id=>checked.includes(id))){
+   perfectDays++;
+  }
+ });
+
+ const todayIds=data.schedule[todayDay()]||[];
+ const checked=data.checks[dateKey()]||[];
+
+ const forget=todayIds.filter(id=>!checked.includes(id)).length;
+
+ document.getElementById("streak").textContent=streak;
+ document.getElementById("perfect").textContent=perfectDays;
+ document.getElementById("forget").textContent=forget;
+
+ if(streak>=7){
+  recordMessage.textContent=
+   "🔥 すごい！"+streak+"日連続で忘れ物なし！";
+ }else if(streak>=3){
+  recordMessage.textContent=
+   "👏 いい調子！"+streak+"日連続達成中！";
+ }else if(forget===0){
+  recordMessage.textContent=
+   "✨ 今日も忘れ物ゼロを目指そう！";
+ }else{
+  recordMessage.textContent=
+   "⚠️ まだ"+forget+"個チェックできていません。";
+ }
+}
+
+
+/* =========================
+   バッジ
+========================= */
+
+function renderBadges(){
+
+ let streak=Number(document.getElementById("streak").textContent);
+
+ const badges=[
+  ["🌱","初チェック",streak>=1],
+  ["🥉","3日連続",streak>=3],
+  ["🥈","7日連続",streak>=7],
+  ["🥇","30日連続",streak>=30],
+  ["💎","100日連続",streak>=100],
+  ["🎒","持ち物10個",data.items.length>=10],
+  ["📦","セット作成",data.templates.length>=1],
+  ["📅","予定登録",data.events.length>=1]
+ ];
+
+ const area=document.getElementById("badges");
+
+ area.innerHTML=badges.map(b=>`
+  <div class="badge ${b[2]?"unlocked":""}">
+   <div class="badge-icon">${b[0]}</div>
+   <div class="badge-name">${b[1]}</div>
+  </div>
+ `).join("");
+}
+
+
+/* =========================
+   忘れ物ランキング
+========================= */
+
+function renderRanking(){
+
+ const counts={};
+
+ Object.values(data.checks).forEach(checked=>{
+
+  const checkedSet=new Set(checked);
+
+  data.items.forEach(item=>{
+
+   const scheduled=Object.values(data.schedule)
+    .some(ids=>ids.includes(item.id));
+
+   if(scheduled&&!checkedSet.has(item.id)){
+    counts[item.id]=(counts[item.id]||0)+1;
+   }
+  });
+ });
+
+ const list=data.items
+  .map(item=>({
+   item,
+   count:counts[item.id]||0
+  }))
+  .filter(x=>x.count>0)
+  .sort((a,b)=>b.count-a.count)
+  .slice(0,5);
+
+ const area=document.getElementById("ranking");
+
+ if(!list.length){
+  area.innerHTML=
+   '<div class="empty">まだ忘れ物データがありません 🎉</div>';
+  return;
+ }
+
+ area.innerHTML=list.map((x,i)=>`
+  <div class="rank">
+   <span>${["🥇","🥈","🥉","4️⃣","5️⃣"][i]}
+    ${safe(x.item.name)}
+   </span>
+   <strong>${x.count}回</strong>
+  </div>
+ `).join("");
+}
+
+
+/* =========================
+   出発前モード
+========================= */
+
+departureBtn.onclick=function(){
+ departure.classList.add("show");
+ renderDeparture();
+};
+
+departureClose.onclick=function(){
+ departure.classList.remove("show");
+};
+
+function renderDeparture(){
+
+ const ids=data.schedule[todayDay()]||[];
+ const checked=data.checks[dateKey()]||[];
+
+ const list=data.items.filter(x=>ids.includes(x.id));
+ const done=list.filter(x=>checked.includes(x.id)).length;
+
+ const p=list.length?
+  Math.round(done/list.length*100):0;
+
+ departurePercent.textContent=p+"%";
+
+ const warning=document.getElementById("departureWarning");
+
+ const important=list.filter(x=>
+  (x.priority==="must"||x.priority==="important") &&
+  !checked.includes(x.id)
+ );
+
+ warning.innerHTML=important.length?`
+  <div class="warning">
+   🚨 <strong>忘れないで！</strong><br>
+   ${important.map(x=>safe(x.name)).join("・")}
+  </div>
+ `:"";
+
+ const area=document.getElementById("departureList");
+ area.innerHTML="";
+
+ list.forEach(item=>{
+
+  const div=document.createElement("div");
+  div.className="item";
+
+  div.innerHTML=`
+   <input class="check" type="checkbox"
+    ${checked.includes(item.id)?"checked":""}>
+   <span class="star">
+    ${item.priority==="must"?"🔴":
+      item.priority==="important"?"⭐":""}
+   </span>
+   <strong>${safe(item.name)}</strong>
+  `;
+
+  div.querySelector("input").onchange=
+   ()=>toggleCheck(item.id);
+
+  area.appendChild(div);
+ });
+
+ if(!list.length){
+  area.innerHTML=
+   '<div class="empty">今日の持ち物はありません</div>';
+ }
+}
+
+departureAll.onclick=function(){
+ checkAll();
+ renderDeparture();
+};
+
+
+/* =========================
+   検索
+========================= */
+
+search.addEventListener("input",renderItems);
+
+
+/* =========================
+   ダークモード
+========================= */
+
+themeBtn.onclick=function(){
+
+ document.body.classList.toggle("dark");
+
+ const dark=document.body.classList.contains("dark");
+
+ localStorage.setItem("darkMode",dark);
+
+ themeBtn.textContent=dark?"☀️":"🌙";
+};
+
+if(localStorage.getItem("darkMode")==="true"){
+ document.body.classList.add("dark");
+ themeBtn.textContent="☀️";
+}
+
+
+/* =========================
+   カラー
+========================= */
+
+document.querySelectorAll(".color").forEach(button=>{
+
+ button.onclick=()=>{
+
+  const color=button.dataset.color;
+
+  document.documentElement.style.setProperty("--main",color);
+
+  localStorage.setItem("themeColor",color);
+
+  document.querySelectorAll(".color")
+   .forEach(x=>x.classList.remove("active"));
+
+  button.classList.add("active");
+ };
+});
+
+const savedColor=localStorage.getItem("themeColor");
+
+if(savedColor){
+ document.documentElement.style.setProperty("--main",savedColor);
+
+ const selected=document.querySelector(
+  `.color[data-color="${savedColor}"]`
+ );
+
+ if(selected)selected.classList.add("active");
+}
+
+
+/* =========================
+   バックアップ
+========================= */
+
+exportBtn.onclick=function(){
+
+ const blob=new Blob(
+  [JSON.stringify(data,null,2)],
+  {type:"application/json"}
+ );
+
+ const url=URL.createObjectURL(blob);
+
+ const a=document.createElement("a");
+
+ a.href=url;
+ a.download="forget-app-backup-"+dateKey()+".json";
+
+ a.click();
+
+ URL.revokeObjectURL(url);
+};
+
+
+/* =========================
+   復元
+========================= */
+
+importBtn.onclick=function(){
+ importFile.click();
+};
+
+importFile.onchange=function(e){
+
+ const file=e.target.files[0];
+
+ if(!file)return;
+
+ const reader=new FileReader();
+
+ reader.onload=function(){
+
+  try{
+
+   const imported=JSON.parse(reader.result);
+
+   if(!imported.items||
+      !imported.schedule){
+
+    throw new Error();
+   }
+
+   if(confirm(
+    "現在のデータをバックアップデータで置き換えますか？"
+   )){
+
+    data=imported;
+
+    save();
+    renderAll();
+
+    alert("データを復元しました！");
+   }
+
+  }catch(err){
+   alert("正しいバックアップファイルではありません");
+  }
+
+  importFile.value="";
+ };
+
+ reader.readAsText(file);
+};
+
+
+/* =========================
+   全削除
+========================= */
+
+clearBtn.onclick=function(){
+
+ if(!confirm(
+  "すべてのデータを削除しますか？\nこの操作は元に戻せません。"
+ ))return;
+
+ localStorage.removeItem("forgetAppData");
+ location.reload();
+};
+
+
+/* =========================
+   追加ボタン
+========================= */
+
+addBtn.onclick=addItem;
+
+newName.addEventListener("keydown",function(e){
+ if(e.key==="Enter")addItem();
+});
+
+
+/* =========================
+   日付
+========================= */
+
+todayDate.textContent=
+ new Date().toLocaleDateString(
+  "ja-JP",
+  {
+   year:"numeric",
+   month:"long",
+   day:"numeric",
+   weekday:"long"
+  }
+);
+
+
+/* =========================
+   全表示
+========================= */
+
+function renderAll(){
+ renderItems();
+ renderDays();
+ renderDayList();
+ renderToday();
+ renderTomorrow();
+ renderEvents();
+ renderTemplates();
+ renderStats();
+ renderBadges();
+ renderRanking();
+}
+
+
+/* =========================
+   開始
+========================= */
+
+renderAll();
+
+</script>
+
+</body>
+</html>
+
